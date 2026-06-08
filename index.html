@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Case Study – RRT/RST Field Expansion</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      line-height: 1.7;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #161b22 0%, #0d1117 60%, #1a2332 100%);
+      border-bottom: 1px solid #30363d;
+      padding: 72px 24px 56px;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: #1f6feb22;
+      border: 1px solid #1f6feb55;
+      color: #58a6ff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 800;
+      color: #f0f6fc;
+      max-width: 700px;
+      margin: 0 auto 16px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      color: #8b949e;
+      max-width: 560px;
+      margin: 0 auto 36px;
+      font-size: 1.05rem;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .stat-pill {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 14px 24px;
+      text-align: center;
+      min-width: 130px;
+    }
+    .stat-pill .num {
+      display: block;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #58a6ff;
+    }
+    .stat-pill .label {
+      font-size: 0.75rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid #21262d;
+    }
+    section:last-child { border-bottom: none; }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #58a6ff;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #f0f6fc;
+      margin-bottom: 20px;
+    }
+    p { color: #8b949e; margin-bottom: 14px; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── Highlight box ── */
+    .highlight-box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-left: 4px solid #58a6ff;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-top: 20px;
+    }
+    .highlight-box p { color: #c9d1d9; }
+
+    /* ── Impact grid ── */
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .impact-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .impact-card:hover { border-color: #58a6ff; }
+    .impact-card .icon {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+    .impact-card .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #f0f6fc;
+    }
+    .impact-card .desc {
+      font-size: 0.8rem;
+      color: #8b949e;
+      margin-top: 4px;
+    }
+
+    /* ── Team ── */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .team-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+    }
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+    .team-card .role { font-size: 0.85rem; font-weight: 600; color: #f0f6fc; }
+    .team-card .exp  { font-size: 0.75rem; color: #8b949e; margin-top: 4px; }
+
+    /* ── Challenges & Solutions ── */
+    .accordion { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .acc-item {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .acc-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .acc-header:hover { background: #1c2128; }
+    .acc-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #1f6feb;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .acc-title { font-weight: 600; color: #f0f6fc; flex: 1; }
+    .acc-arrow {
+      font-size: 0.8rem;
+      color: #8b949e;
+      transition: transform 0.25s;
+    }
+    .acc-item.open .acc-arrow { transform: rotate(180deg); }
+    .acc-body {
+      display: none;
+      border-top: 1px solid #21262d;
+      padding: 0 20px 0;
+    }
+    .acc-item.open .acc-body { display: block; padding: 16px 20px 20px; }
+
+    /* challenge / solution split */
+    .cs-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 4px;
+    }
+    @media (max-width: 560px) { .cs-split { grid-template-columns: 1fr; } }
+    .cs-box {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .cs-box .cs-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .cs-box.challenge .cs-label { color: #f85149; }
+    .cs-box.solution  .cs-label { color: #3fb950; }
+    .cs-box ul { padding-left: 18px; }
+    .cs-box ul li { color: #8b949e; font-size: 0.88rem; margin-bottom: 5px; }
+    .cs-box ul li:last-child { margin-bottom: 0; }
+
+    /* ── Outcome ── */
+    .outcome-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .outcome-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .outcome-card .o-icon { font-size: 1.4rem; margin-bottom: 10px; }
+    .outcome-card .o-title { font-weight: 600; color: #f0f6fc; font-size: 0.95rem; margin-bottom: 6px; }
+    .outcome-card .o-desc  { font-size: 0.82rem; color: #8b949e; }
+
+    /* ── Timeline ── */
+    .timeline { margin-top: 24px; position: relative; padding-left: 28px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px; top: 0; bottom: 0;
+      width: 2px;
+      background: #21262d;
+    }
+    .tl-item { position: relative; margin-bottom: 28px; }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: -24px;
+      top: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #1f6feb;
+      border: 2px solid #0d1117;
+    }
+    .tl-phase { font-size: 0.7rem; color: #58a6ff; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .tl-title { font-weight: 600; color: #f0f6fc; font-size: 0.95rem; margin: 2px 0 4px; }
+    .tl-desc  { font-size: 0.85rem; color: #8b949e; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 36px 24px;
+      border-top: 1px solid #21262d;
+      font-size: 0.82rem;
+      color: #484f58;
+    }
+
+    /* accordion JS-free via details workaround — using JS below */
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="badge">Case Study</div>
+  <h1>RRT/RST Field Expansion</h1>
+  <p>A large-scale system field migration to eliminate data purging, restore historical visibility, and enable long-term forecasting.</p>
+  <div class="hero-stats">
+    <div class="stat-pill"><span class="num">250+</span><span class="label">Files Changed</span></div>
+    <div class="stat-pill"><span class="num">700+</span><span class="label">Program Changes</span></div>
+    <div class="stat-pill"><span class="num">10K+</span><span class="label">Working Hours</span></div>
+    <div class="stat-pill"><span class="num">5</span><span class="label">Team Members</span></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ══════════ PROJECT SUMMARY ══════════ -->
+  <section>
+    <div class="section-label">Overview</div>
+    <h2>Project Summary</h2>
+    <p>
+      The RRT/RST fields were 7-digit identifiers used extensively throughout the system.
+      Due to the limited field size, numbers had to be purged frequently for reuse — causing leadership
+      to lose visibility into historical data, making accurate forecasting nearly impossible, and
+      eliminating the audit trail required for compliance.
+    </p>
+    <div class="highlight-box">
+      <p>
+        <strong style="color:#f0f6fc;">Core objective:</strong> Expand the RRT/RST field capacity to eliminate the need for number purging,
+        restore full data history, enable accurate forecasting, and maintain a reliable audit log across all system files.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════ IMPACT ANALYSIS ══════════ -->
+  <section>
+    <div class="section-label">Scale &amp; Complexity</div>
+    <h2>Impact Analysis</h2>
+    <p>A thorough system-wide analysis was conducted to identify every location where the RRT/RST fields were referenced, updated, or displayed before any code changes were made.</p>
+    <div class="impact-grid">
+      <div class="impact-card">
+        <div class="icon">📂</div>
+        <div class="value">250+</div>
+        <div class="desc">Files requiring changes</div>
+      </div>
+      <div class="impact-card">
+        <div class="icon">⚙️</div>
+        <div class="value">700+</div>
+        <div class="desc">Individual program changes</div>
+      </div>
+      <div class="impact-card">
+        <div class="icon">⏱️</div>
+        <div class="value">~10,000</div>
+        <div class="desc">Estimated working hours</div>
+      </div>
+      <div class="impact-card">
+        <div class="icon">🔄</div>
+        <div class="value">System-wide</div>
+        <div class="desc">Cross-functional scope</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ TEAM ══════════ -->
+  <section>
+    <div class="section-label">The Team</div>
+    <h2>Team Composition</h2>
+    <p>A team of five engineers tackled this large-scale effort, combining deep system expertise with structured mentorship.</p>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="avatar" style="background: linear-gradient(135deg, #1f6feb, #388bfd);">TL</div>
+        <div class="role">Tech Lead</div>
+        <div class="exp">10+ years experience</div>
+      </div>
+      <div class="team-card">
+        <div class="avatar" style="background: linear-gradient(135deg, #238636, #3fb950);">SE</div>
+        <div class="role">Senior Engineer</div>
+        <div class="exp">4–5 years experience</div>
+      </div>
+      <div class="team-card">
+        <div class="avatar" style="background: linear-gradient(135deg, #9e6a03, #d29922);">SE</div>
+        <div class="role">Senior Engineer</div>
+        <div class="exp">4–5 years experience</div>
+      </div>
+      <div class="team-card">
+        <div class="avatar" style="background: linear-gradient(135deg, #6e40c9, #a371f7);">DE</div>
+        <div class="role">Developer</div>
+        <div class="exp">3–4 years experience</div>
+      </div>
+      <div class="team-card">
+        <div class="avatar" style="background: linear-gradient(135deg, #b62324, #f85149);">DE</div>
+        <div class="role">Developer</div>
+        <div class="exp">3 years experience</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CHALLENGES & SOLUTIONS ══════════ -->
+  <section>
+    <div class="section-label">Challenges &amp; Solutions</div>
+    <h2>Team Challenges &amp; How We Solved Them</h2>
+    <p>Beyond the technical complexity, the team navigated several human and process challenges throughout the project lifecycle.</p>
+
+    <div class="accordion">
+
+      <!-- 1 -->
+      <div class="acc-item">
+        <div class="acc-header">
+          <div class="acc-num">1</div>
+          <div class="acc-title">Unavailability of Team Members During Work Hours</div>
+          <div class="acc-arrow">▼</div>
+        </div>
+        <div class="acc-body">
+          <div class="cs-split">
+            <div class="cs-box challenge">
+              <div class="cs-label">Challenge</div>
+              <ul>
+                <li>Inconsistent availability during working hours</li>
+                <li>Blocked communication and task progress</li>
+                <li>Uncertainty over who was working on what</li>
+              </ul>
+            </div>
+            <div class="cs-box solution">
+              <div class="cs-label">Solution</div>
+              <ul>
+                <li>Defined clear working hours and availability expectations</li>
+                <li>Implemented daily stand-up meetings</li>
+                <li>Assigned backup resources for every critical task</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="acc-item">
+        <div class="acc-header">
+          <div class="acc-num">2</div>
+          <div class="acc-title">Background Noise During Client Calls</div>
+          <div class="acc-arrow">▼</div>
+        </div>
+        <div class="acc-body">
+          <div class="cs-split">
+            <div class="cs-box challenge">
+              <div class="cs-label">Challenge</div>
+              <ul>
+                <li>Background disturbances in client meetings</li>
+                <li>Reduced communication quality and professionalism</li>
+              </ul>
+            </div>
+            <div class="cs-box solution">
+              <div class="cs-label">Solution</div>
+              <ul>
+                <li>Encouraged calls from quiet environments</li>
+                <li>Recommended noise-cancelling headsets</li>
+                <li>Enforced mute-when-not-speaking etiquette</li>
+                <li>Shared professional communication guidelines</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="acc-item">
+        <div class="acc-header">
+          <div class="acc-num">3</div>
+          <div class="acc-title">Unplanned Leaves During Critical Work</div>
+          <div class="acc-arrow">▼</div>
+        </div>
+        <div class="acc-body">
+          <div class="cs-split">
+            <div class="cs-box challenge">
+              <div class="cs-label">Challenge</div>
+              <ul>
+                <li>Unexpected absences during critical delivery phases</li>
+                <li>Increased workload on remaining team members</li>
+                <li>Risk of missed milestones</li>
+              </ul>
+            </div>
+            <div class="cs-box solution">
+              <div class="cs-label">Solution</div>
+              <ul>
+                <li>Implemented a leave notification and approval process</li>
+                <li>Ensured task documentation and knowledge transfer</li>
+                <li>Maintained backup ownership for critical activities</li>
+                <li>Added buffer timelines to important deliverables</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="acc-item">
+        <div class="acc-header">
+          <div class="acc-num">4</div>
+          <div class="acc-title">Missing Deadlines for Assigned Work</div>
+          <div class="acc-arrow">▼</div>
+        </div>
+        <div class="acc-body">
+          <div class="cs-split">
+            <div class="cs-box challenge">
+              <div class="cs-label">Challenge</div>
+              <ul>
+                <li>Tasks not completed within committed timelines</li>
+                <li>Cascading delays on dependent deliverables</li>
+              </ul>
+            </div>
+            <div class="cs-box solution">
+              <div class="cs-label">Solution</div>
+              <ul>
+                <li>Improved task estimation and sprint planning</li>
+                <li>Conducted regular status reviews</li>
+                <li>Identified blockers early and provided timely support</li>
+                <li>Increased accountability through clear task ownership</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="acc-item">
+        <div class="acc-header">
+          <div class="acc-num">5</div>
+          <div class="acc-title">Attending Peer Reviews Without Completing Changes</div>
+          <div class="acc-arrow">▼</div>
+        </div>
+        <div class="acc-body">
+          <div class="cs-split">
+            <div class="cs-box challenge">
+              <div class="cs-label">Challenge</div>
+              <ul>
+                <li>Members attending review meetings without implementing changes</li>
+                <li>Wasted peer review cycles and reviewer time</li>
+              </ul>
+            </div>
+            <div class="cs-box solution">
+              <div class="cs-label">Solution</div>
+              <ul>
+                <li>Defined clear expectations before peer review meetings</li>
+                <li>Introduced a pre-review checklist</li>
+                <li>Required self-review and testing before requesting peer review</li>
+                <li>Reinforced preparation standards across the team</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════ PROJECT TIMELINE ══════════ -->
+  <section>
+    <div class="section-label">Execution</div>
+    <h2>Project Timeline</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-phase">Phase 1</div>
+        <div class="tl-title">Discovery &amp; Impact Analysis</div>
+        <div class="tl-desc">Mapped all 250+ files and 700+ program change points across the system. Established scope, risk, and estimation.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-phase">Phase 2</div>
+        <div class="tl-title">Architecture &amp; Planning</div>
+        <div class="tl-desc">Designed the field expansion approach, defined coding standards, assigned ownership, and set sprint milestones.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-phase">Phase 3</div>
+        <div class="tl-title">Implementation</div>
+        <div class="tl-desc">Executed changes across all impacted files and programs. Daily stand-ups tracked progress; blockers were escalated immediately.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-phase">Phase 4</div>
+        <div class="tl-title">Peer Review &amp; Testing</div>
+        <div class="tl-desc">Structured peer review with pre-review checklists. Integration and regression testing conducted across all modules.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-phase">Phase 5</div>
+        <div class="tl-title">Delivery &amp; Handoff</div>
+        <div class="tl-desc">Successfully delivered the expanded field across all system components. Documentation and knowledge transfer completed.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ OUTCOME ══════════ -->
+  <section>
+    <div class="section-label">Results</div>
+    <h2>Outcome</h2>
+    <p>By implementing targeted corrective measures for both technical and team challenges, the project achieved its goals while building a more disciplined and productive working culture.</p>
+    <div class="outcome-grid">
+      <div class="outcome-card">
+        <div class="o-icon">📊</div>
+        <div class="o-title">Restored Data Visibility</div>
+        <div class="o-desc">Leadership regained full historical visibility without data purging.</div>
+      </div>
+      <div class="outcome-card">
+        <div class="o-icon">🔭</div>
+        <div class="o-title">Forecasting Capability</div>
+        <div class="o-desc">Long-term forecasting became possible with preserved, uninterrupted data records.</div>
+      </div>
+      <div class="outcome-card">
+        <div class="o-icon">📋</div>
+        <div class="o-title">Audit &amp; Compliance</div>
+        <div class="o-desc">Complete audit trail maintained for all RRT/RST transactions system-wide.</div>
+      </div>
+      <div class="outcome-card">
+        <div class="o-icon">🤝</div>
+        <div class="o-title">Team Discipline</div>
+        <div class="o-desc">Improved coordination, accountability, and delivery performance across the team.</div>
+      </div>
+      <div class="outcome-card">
+        <div class="o-icon">⚡</div>
+        <div class="o-title">Process Maturity</div>
+        <div class="o-desc">Established repeatable processes: stand-ups, checklists, backup ownership, sprint reviews.</div>
+      </div>
+      <div class="outcome-card">
+        <div class="o-icon">🚀</div>
+        <div class="o-title">Zero Purging Required</div>
+        <div class="o-desc">Expanded field size eliminated the root cause — no more forced number recycling.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <p>RRT/RST Field Expansion &mdash; Case Study &nbsp;|&nbsp; Team of 5 &nbsp;|&nbsp; 10,000+ Working Hours</p>
+</footer>
+
+<script>
+  // Accordion toggle
+  document.querySelectorAll('.acc-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const item = header.closest('.acc-item');
+      const isOpen = item.classList.contains('open');
+      // Close all
+      document.querySelectorAll('.acc-item').forEach(i => i.classList.remove('open'));
+      // Toggle clicked
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+</script>
+</body>
+</html>
